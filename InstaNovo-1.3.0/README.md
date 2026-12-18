@@ -6,6 +6,42 @@ newer checkpoint than the v1.1.0 weights the paper used.
 Unlike `InstaNovo-1.2.0/`, this directory holds no copy of InstaNovo. It installs `instanovo==1.3.0` from PyPI
 and applies the temperature from the outside, so there is nothing here to keep in step when InstaNovo changes.
 
+## What it gives on v1.3.0
+
+The temperature was swept over sixteen held-out test sets, at two beam widths, with the released
+`instanovo-v1.3.0` checkpoint. Eight are the v1.3.0 test sets, 558,391 spectra; eight are biological sets,
+174,160 spectra. Mean peptide recall over the eight sets of each corpus:
+
+| corpus | beams | T=1.0 | T=1.2 | T=1.4 | T=1.6 | T=1.8 | T=2.0 |
+|---|---|---|---|---|---|---|---|
+| v1.3.0 test | 5 | 0.7607 | 0.7625 | 0.7640 | 0.7652 | 0.7663 | 0.7667 |
+| v1.3.0 test | 10 | 0.7651 | 0.7671 | 0.7688 | 0.7701 | 0.7714 | 0.7721 |
+| biological | 5 | 0.6457 | 0.6474 | 0.6481 | 0.6492 | 0.6503 | 0.6499 |
+| biological | 10 | 0.6507 | 0.6527 | 0.6539 | 0.6551 | 0.6564 | 0.6563 |
+
+As gains over the temperature 1.0 baseline:
+
+| corpus | beams | T=1.2 | T=1.4 | T=1.6 | T=1.8 | T=2.0 |
+|---|---|---|---|---|---|---|
+| v1.3.0 test | 5 | +0.0018 | +0.0033 | +0.0045 | +0.0056 | +0.0059 |
+| v1.3.0 test | 10 | +0.0020 | +0.0037 | +0.0050 | +0.0063 | +0.0070 |
+| biological | 5 | +0.0017 | +0.0024 | +0.0035 | +0.0046 | +0.0042 |
+| biological | 10 | +0.0020 | +0.0032 | +0.0044 | +0.0058 | +0.0056 |
+
+Three things stand out. The gain is larger at ten beams than at five in every corpus and at every temperature,
+which is what a reordering effect on beam search should do. At temperature 1.8 with ten beams, fifteen of the
+sixteen sets improve and the sixteenth, `bio_immuno`, is unchanged at 0.8252, so nothing regresses. And the two
+corpora peak in different places: the v1.3.0 test sets are still improving at 2.0 while the biological sets
+turn down slightly after 1.8, which makes 1.8 the value that is safe across both. That is the temperature the
+paper reports.
+
+Recall at 1% FDR moves further, around +0.024 on the v1.3.0 sets at temperature 1.8 and ten beams, but it is
+the weaker evidence. The temperature changes the confidence scores themselves, so it shifts the FDR threshold
+at the same time as it changes the predictions, and the per-set spread runs from +0.12 to -0.02.
+
+Every per-spectrum prediction and every metric behind these tables is at
+<https://huggingface.co/datasets/BioGeek/instanovo-v1.3.0-decoding-temperature>.
+
 ## Install
 
 ```bash
